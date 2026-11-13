@@ -1,7 +1,7 @@
 # Enterprise AI & Data Engineering Platform
 
 Version: 1.0.0 target
-Status: Planning baseline
+Status: Foundation implementation
 Implementation start: 12 November 2026
 
 ## Objective
@@ -14,7 +14,7 @@ Python 3.13, FastAPI, Ollama, sentence-transformers, Qdrant, SQLite, DuckDB, PyS
 An authorised user must receive a grounded company-policy answer with verifiable citations. Unauthorised access must be denied, unsupported questions must be handled safely, restricted actions must require approval and the request must be traceable to its source data.
 
 ## Repository structure
-Implementation directories will be established against the approved detailed acceptance checklist. No feature is considered complete merely because its directory or documentation exists.
+The initial application, API, configuration, tests, documentation and Bronze/Silver/Gold data directories are established. Feature acceptance remains governed by the detailed checklist.
 
 ## Constraints
 - Local inference and local data processing.
