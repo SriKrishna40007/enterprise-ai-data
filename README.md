@@ -1,0 +1,28 @@
+# Enterprise AI & Data Engineering Platform
+
+Version: 1.0.0 target
+Status: Planning baseline
+Implementation start: 12 November 2026
+
+## Objective
+Build a local-first enterprise AI and data platform demonstrating secure document ingestion, retrieval-augmented generation, agent workflows with human approval, AI security, data engineering, a Bronze/Silver/Gold lakehouse, lineage, evaluation and analytics.
+
+## Technology baseline
+Python 3.13, FastAPI, Ollama, sentence-transformers, Qdrant, SQLite, DuckDB, PySpark local mode, Parquet, pytest and GitHub Actions.
+
+## Acceptance demonstration
+An authorised user must receive a grounded company-policy answer with verifiable citations. Unauthorised access must be denied, unsupported questions must be handled safely, restricted actions must require approval and the request must be traceable to its source data.
+
+## Repository structure
+Implementation directories will be established against the approved detailed acceptance checklist. No feature is considered complete merely because its directory or documentation exists.
+
+## Constraints
+- Local inference and local data processing.
+- No paid AI API requirement for the core demonstration.
+- PySpark uses a local JVM runtime; no Java application-development scope.
+- Sensitive data must not leak through retrieval, model context, tools or logs.
+- Evaluation and demonstrations must be reproducible.
+- Every accepted milestone requires tests, evidence, documentation and a verified Git checkpoint.
+
+## Programme controls
+See the sibling master-control repository for the authoritative checklist, architecture baseline, decisions, progress dashboard and release tracker.

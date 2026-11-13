@@ -1,0 +1,69 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# Local models and model caches
+models/
+model-cache/
+.cache/
+.huggingface/
+.ollama/
+
+# Local databases and vector stores
+*.db
+*.sqlite
+*.sqlite3
+qdrant_storage/
+chroma/
+vector_store/
+
+# Data files (keep explicit sample fixtures under version control)
+data/raw/*
+data/processed/*
+data/interim/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/interim/.gitkeep
+
+# Lakehouse outputs
+lakehouse/bronze/*
+lakehouse/silver/*
+lakehouse/gold/*
+!lakehouse/bronze/.gitkeep
+!lakehouse/silver/.gitkeep
+!lakehouse/gold/.gitkeep
+
+# Spark output
+spark-warehouse/
+metastore_db/
+derby.log/
+
+# Reports and generated artifacts
+reports/
+artifacts/
+coverage.xml
+
+# Editors and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
