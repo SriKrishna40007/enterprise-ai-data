@@ -26,3 +26,13 @@ The initial application, API, configuration, tests, documentation and Bronze/Sil
 
 ## Programme controls
 See the sibling master-control repository for the authoritative checklist, architecture baseline, decisions, progress dashboard and release tracker.
+
+## API foundation
+
+- `GET /health` reports process health.
+- `GET /ready` reports application readiness.
+- `POST /api/v1/queries/validate` validates query input; it does not execute a model or retrieval pipeline yet.
+- Protected routes require `Authorization: Bearer <token>`.
+- Configure `API_AUTH_TOKEN` through the local environment. If it is unset, protected routes fail closed with HTTP 503.
+- API errors use a consistent JSON envelope and responses include an `X-Request-ID` header.
+- Never commit a real API token or put one in `.env.example`.
