@@ -1,6 +1,6 @@
 # B06 — Chunking, Embeddings and Indexing
 
-Status: Implementation and validation complete — Git checkpoint pending
+Status: Accepted — Git checkpoint 4d2fe89 verified
 Scope: B06.1 through B06.6
 Execution: Local-first, CPU-first
 
@@ -189,6 +189,7 @@ A real-model smoke test was completed using the locally cached
 
 ### Checkpoint status
 
-Implementation and validation evidence is complete. Formal B06 acceptance
-remains pending the final repository review and authorized Git checkpoint.
-Do not mark B06 GREEN before that checkpoint is complete.
+Implementation, validation and the authorized local Git checkpoint are
+complete. B06 was formally accepted on 15 November 2026.
+Commit: 4d2fe89 (main; clean working tree verified).
+No remote push or v1.0.0 release is claimed.
