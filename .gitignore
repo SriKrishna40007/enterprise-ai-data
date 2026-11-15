@@ -22,7 +22,7 @@ secrets/
 credentials/
 
 # Local models and model caches
-models/
+/models/
 model-cache/
 .cache/
 .huggingface/

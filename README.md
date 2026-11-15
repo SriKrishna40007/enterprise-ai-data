@@ -36,3 +36,64 @@ See the sibling master-control repository for the authoritative checklist, archi
 - Configure `API_AUTH_TOKEN` through the local environment. If it is unset, protected routes fail closed with HTTP 503.
 - API errors use a consistent JSON envelope and responses include an `X-Request-ID` header.
 - Never commit a real API token or put one in `.env.example`.
+
+## Model provider integration (B04)
+
+The model layer exposes a provider-independent asynchronous inference contract.
+
+Supported providers:
+
+- **Ollama:** local inference through the Ollama HTTP API.
+- **Mock:** deterministic prompt-echo responses for tests and demonstrations.
+
+Provider selection is explicit. Unsupported provider names fail application
+initialization; there is no silent provider fallback.
+
+### Configuration
+
+The application reads process environment variables directly. `.env.example`
+documents the settings but is not automatically loaded.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `MODEL_PROVIDER` | `ollama` | Select `ollama` or `mock` |
+| `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Local Ollama server |
+| `OLLAMA_MODEL` | `llama3.2:3b` | Default inference model |
+| `OLLAMA_TIMEOUT_SECONDS` | `60` | Inference timeout |
+| `API_AUTH_TOKEN` | Unset | Bearer token for protected routes |
+
+### Run with the mock provider
+
+The mock provider requires no model download or external AI service. It returns
+a deterministic response containing the supplied prompt. It is intended for
+testing and integration demonstrations, not natural-language inference.
+
+```bash
+cd /d/Career-Projects/enterprise-ai-data
+source .venv/Scripts/activate
+
+export MODEL_PROVIDER=mock
+export API_AUTH_TOKEN='set-a-private-local-token'
+
+python -m uvicorn enterprise_ai_data.api.main:app \
+  --reload --host 127.0.0.1 --port 8000
+
+```
+
+### Run with local Ollama inference
+
+Ollama provides local model inference without a paid AI API. The configured default model is `llama3.2:3b`.
+
+Download the model once with `ollama pull llama3.2:3b`.
+
+Set `MODEL_PROVIDER=ollama`, `OLLAMA_BASE_URL=http://127.0.0.1:11434`, `OLLAMA_MODEL=llama3.2:3b`, `OLLAMA_TIMEOUT_SECONDS=60`, and a private `API_AUTH_TOKEN` in the Git Bash environment.
+
+Start the API from the project virtual environment with `python -m uvicorn enterprise_ai_data.api.main:app --reload --host 127.0.0.1 --port 8000`.
+
+Send authenticated generation requests to `POST /api/v1/models/generate` using the bearer token and a JSON request body.
+
+### B04 validation
+
+Run `python -m pytest -q`, `python -m ruff check .`, `python -m ruff format --check .`, and `git diff --check` from the project virtual environment.
+
+Do not commit real credentials, local model data, or generated validation artifacts.

@@ -7,13 +7,14 @@ from enterprise_ai_data.api.main import app
 
 def request(method, path, *, token=None, json=None):
     async def make_request():
-        transport = httpx.ASGITransport(app=app)
         headers = {"Authorization": f"Bearer {token}"} if token else {}
-        async with httpx.AsyncClient(
-            transport=transport,
-            base_url="http://test",
-        ) as client:
-            return await client.request(method, path, headers=headers, json=json)
+        async with app.router.lifespan_context(app):
+            transport = httpx.ASGITransport(app=app)
+            async with httpx.AsyncClient(
+                transport=transport,
+                base_url="http://test",
+            ) as client:
+                return await client.request(method, path, headers=headers, json=json)
 
     return asyncio.run(make_request())
 
@@ -124,3 +125,113 @@ def test_application_lifespan_startup_and_shutdown(monkeypatch):
         assert app.state.ready is False
 
     asyncio.run(exercise_lifespan())
+
+
+def test_model_generate_with_mock_provider(monkeypatch):
+    monkeypatch.setenv("MODEL_PROVIDER", "mock")
+    monkeypatch.setenv("API_AUTH_TOKEN", "test-secret")
+
+    response = request(
+        "POST",
+        "/api/v1/models/generate",
+        token="test-secret",
+        json={
+            "prompt": "Explain least privilege",
+            "temperature": 0.2,
+            "max_tokens": 128,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "content": "Mock response: Explain least privilege",
+        "model": "mock-model",
+        "provider": "mock",
+        "done": True,
+        "metadata": {"deterministic": True},
+    }
+
+
+def test_model_generate_rejects_missing_authentication(monkeypatch):
+    monkeypatch.setenv("MODEL_PROVIDER", "mock")
+    monkeypatch.delenv("API_AUTH_TOKEN", raising=False)
+
+    response = request(
+        "POST",
+        "/api/v1/models/generate",
+        json={"prompt": "Hello"},
+    )
+
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "HTTP_ERROR"
+
+
+def test_model_generate_rejects_invalid_token(monkeypatch):
+    monkeypatch.setenv("MODEL_PROVIDER", "mock")
+    monkeypatch.setenv("API_AUTH_TOKEN", "test-secret")
+
+    response = request(
+        "POST",
+        "/api/v1/models/generate",
+        token="wrong-secret",
+        json={"prompt": "Hello"},
+    )
+
+    assert response.status_code == 401
+
+
+def test_model_generate_validates_request(monkeypatch):
+    monkeypatch.setenv("MODEL_PROVIDER", "mock")
+    monkeypatch.setenv("API_AUTH_TOKEN", "test-secret")
+
+    response = request(
+        "POST",
+        "/api/v1/models/generate",
+        token="test-secret",
+        json={"prompt": "", "temperature": 3},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_model_generate_maps_provider_errors(monkeypatch):
+    from enterprise_ai_data.api import main
+    from enterprise_ai_data.models import (
+        ModelResponseError,
+        ModelTimeoutError,
+        ProviderUnavailableError,
+    )
+
+    cases = [
+        (ModelTimeoutError("internal timeout detail"), 504),
+        (ProviderUnavailableError("internal connection detail"), 503),
+        (ModelResponseError("internal response detail"), 502),
+    ]
+
+    monkeypatch.setenv("API_AUTH_TOKEN", "test-secret")
+
+    for error, expected_status in cases:
+
+        class FailingProvider:
+            def __init__(self, failure):
+                self.failure = failure
+
+            async def generate(self, model_request):
+                raise self.failure
+
+        monkeypatch.setattr(
+            main,
+            "create_provider",
+            lambda settings, failure=error: FailingProvider(failure),
+        )
+
+        response = request(
+            "POST",
+            "/api/v1/models/generate",
+            token="test-secret",
+            json={"prompt": "Test provider failure"},
+        )
+
+        assert response.status_code == expected_status
+        assert "internal" not in response.text
