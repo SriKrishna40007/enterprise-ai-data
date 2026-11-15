@@ -97,3 +97,14 @@ Send authenticated generation requests to `POST /api/v1/models/generate` using t
 Run `python -m pytest -q`, `python -m ruff check .`, `python -m ruff format --check .`, and `git diff --check` from the project virtual environment.
 
 Do not commit real credentials, local model data, or generated validation artifacts.
+
+## B06 — Chunking, embeddings and indexing
+
+B06 extends B05 ingestion with configurable token-aware chunking, local
+Sentence Transformers embeddings and persistent local Qdrant indexing.
+The model is acquired explicitly; normal application startup and automated
+tests do not download model weights.
+
+See [the B06 implementation contract](docs/B06-CHUNKING-EMBEDDINGS-INDEXING.md)
+for dependency installation, storage boundaries, metadata lineage and
+acceptance criteria.

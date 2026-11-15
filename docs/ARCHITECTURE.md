@@ -28,3 +28,16 @@ local defaults only. No remote service is contacted automatically.
 Embedding models, vector databases and Spark workloads will be introduced
 incrementally with resource checks. Existing unrelated containers and services
 must remain untouched.
+
+## B06 — Local embedding and vector indexing
+
+The B06 indexing pipeline consumes accepted B05 records and immutable
+Bronze originals. It creates token-aware chunks, preserves source and
+section lineage, generates local CPU embeddings with Sentence Transformers,
+and persists vectors and metadata using Qdrant local storage.
+
+Model acquisition is explicit. Model caches and vector-store data remain
+local and ignored by Git. Automated tests use deterministic mock embeddings
+and do not require model downloads.
+
+See `B06-CHUNKING-EMBEDDINGS-INDEXING.md` for the implementation contract.
