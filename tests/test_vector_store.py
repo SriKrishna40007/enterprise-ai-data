@@ -261,3 +261,71 @@ def test_rejects_existing_collection_with_wrong_dimension(tmp_path):
 
     with pytest.raises(ValueError, match="Collection dimension"):
         QdrantVectorStore(path, vector_dimension=8)
+
+
+def test_authorized_search_excludes_unauthorized_semantic_match(store):
+    allowed = make_chunk(source_id="source-allowed", content="Permitted document")
+    denied = make_chunk(source_id="source-denied", content="Restricted document")
+
+    store.upsert_chunks(
+        [allowed, denied],
+        np.array([vector(0), vector(1)]),
+    )
+
+    results = store.search(
+        vector(1),
+        limit=5,
+        allowed_source_ids=["source-allowed"],
+    )
+
+    assert results
+    assert {point.payload["source_id"] for point in results} == {"source-allowed"}
+
+
+def test_empty_authorization_scope_fails_closed(store):
+    chunk = make_chunk(source_id="source-private")
+    store.upsert_chunks([chunk], np.array([vector(0)]))
+
+    assert (
+        store.search(
+            vector(0),
+            limit=5,
+            allowed_source_ids=[],
+        )
+        == []
+    )
+
+
+def test_authorization_scope_intersects_single_source_filter(store):
+    first = make_chunk(source_id="source-001", content="First document")
+    second = make_chunk(source_id="source-002", content="Second document")
+    store.upsert_chunks(
+        [first, second],
+        np.array([vector(0), vector(1)]),
+    )
+
+    results = store.search(
+        vector(0),
+        limit=5,
+        source_id="source-001",
+        allowed_source_ids=["source-002"],
+    )
+
+    assert results == []
+
+
+@pytest.mark.parametrize(
+    "allowed_source_ids",
+    [
+        [""],
+        ["source-001", None],
+        ["source-001", 42],
+    ],
+)
+def test_rejects_malformed_authorization_scope(store, allowed_source_ids):
+    with pytest.raises(ValueError, match="Allowed source IDs"):
+        store.search(
+            vector(0),
+            limit=5,
+            allowed_source_ids=allowed_source_ids,
+        )

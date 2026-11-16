@@ -342,3 +342,34 @@ def test_retrieval_readiness_fails_when_qdrant_is_unavailable(pipeline, monkeypa
     monkeypatch.setattr(store, "count", fail_count)
 
     assert not service.retrieval_ready()
+
+
+def test_indexed_document_can_be_retrieved_with_authorized_scope(pipeline):
+    from enterprise_ai_data.retrieval import RetrievalConfig, RetrievalService
+
+    ingestion, embeddings, store, indexing = pipeline
+    record = ingest(ingestion, source_id="source-retrieval-integration")
+
+    indexed = indexing.index_record(record)
+    assert indexed.status == "indexed"
+
+    retrieval = RetrievalService(
+        embeddings,
+        store,
+        RetrievalConfig(
+            candidate_top_k=20,
+            top_k=5,
+            min_relevance_score=0.0,
+        ),
+    )
+
+    response = retrieval.retrieve(
+        "original document contains enough words",
+        allowed_source_ids=["source-retrieval-integration"],
+    )
+
+    assert response.results
+    assert all(item.source_id == "source-retrieval-integration" for item in response.results)
+    assert response.trace.selected_chunk_ids
+    assert set(response.trace.selected_chunk_ids) == {item.chunk_id for item in response.results}
+    assert response.trace.candidates_considered >= len(response.results)

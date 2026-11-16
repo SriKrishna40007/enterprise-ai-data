@@ -228,8 +228,13 @@ class QdrantVectorStore:
         *,
         limit: int = 5,
         source_id: str | None = None,
+        allowed_source_ids: Sequence[str] | None = None,
     ) -> list[models.ScoredPoint]:
-        """Search vectors, optionally restricted to one source."""
+        """Search vectors with optional source and authorization filters.
+
+        When allowed_source_ids is supplied, Qdrant applies the allowlist
+        before returning points. An empty allowlist fails closed.
+        """
         if limit <= 0:
             raise ValueError("Search limit must be positive.")
 
@@ -241,7 +246,31 @@ class QdrantVectorStore:
         if not np.isfinite(vector).all():
             raise ValueError("Query vector contains non-finite values.")
 
-        query_filter = self._source_filter(source_id) if source_id is not None else None
+        conditions = []
+
+        if source_id is not None:
+            conditions.extend(self._source_filter(source_id).must or [])
+
+        if allowed_source_ids is not None:
+            if isinstance(allowed_source_ids, (str, bytes)):
+                raise ValueError("Allowed source IDs must be a sequence of IDs.")
+
+            if any(not isinstance(item, str) or not item.strip() for item in allowed_source_ids):
+                raise ValueError("Allowed source IDs must be non-empty strings.")
+
+            permitted_ids = sorted(set(allowed_source_ids))
+
+            if not permitted_ids:
+                return []
+
+            conditions.append(
+                models.FieldCondition(
+                    key="source_id",
+                    match=models.MatchAny(any=permitted_ids),
+                )
+            )
+
+        query_filter = models.Filter(must=conditions) if conditions else None
 
         result = self.client.query_points(
             collection_name=self.collection_name,
