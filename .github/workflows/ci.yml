@@ -1,0 +1,167 @@
+name: Enterprise AI Data CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: enterprise-ai-data-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate Python 3.13 / Spark
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TOKENIZERS_PARALLELISM: "false"
+      OMP_NUM_THREADS: "1"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.lock.txt
+
+      - name: Set up Java for PySpark
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install CPU-only PyTorch
+        run: |
+          python -m pip install --upgrade pip==26.3
+          python -m pip install -r requirements-torch.lock.txt
+
+      - name: Install pinned PyPI dependencies
+        run: |
+          python -m pip install --no-deps -r requirements.lock.txt
+
+      - name: Install project without dependency resolution
+        run: |
+          python -m pip install --no-deps -e .
+          python -m pip check
+
+      - name: Audit all pinned PyPI dependencies
+        run: |
+          python -m pip_audit -r requirements.lock.txt --no-deps
+          python -m pip_audit -r requirements-torch.lock.txt --no-deps
+
+      - name: Lint
+        run: python -m ruff check src tests
+
+      - name: Verify formatting
+        run: python -m ruff format --check src tests
+
+      - name: Run complete test suite
+        run: python -m pytest -q
+
+      - name: Build source and wheel distributions
+        env:
+          SOURCE_DATE_EPOCH: "1795910400"
+        run: python -m build
+
+      - name: Normalize source archive metadata
+        env:
+          SOURCE_DATE_EPOCH: "1795910400"
+        run: python scripts/normalize_sdist.py dist/*.tar.gz
+
+      - name: Verify API startup in validation environment
+        shell: bash
+        run: |
+          python -m uvicorn enterprise_ai_data.api.main:app \
+            --host 127.0.0.1 --port 8765 > uvicorn-ci.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8765/health; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat uvicorn-ci.log
+            exit 1
+          fi
+
+      - name: Upload reproducible build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: enterprise-ai-data-python313
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  clean-deployment:
+    name: Verify built wheel in a clean environment
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Java for runtime compatibility
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Download built distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: enterprise-ai-data-python313
+          path: dist
+
+      - name: Install locked dependencies in clean runner
+        run: |
+          python -m pip install --upgrade pip==26.3
+          python -m pip install -r requirements-torch.lock.txt
+          python -m pip install --no-deps -r requirements.lock.txt
+
+      - name: Install built wheel
+        run: |
+          python -m pip install --no-deps dist/*.whl
+          python -m pip check
+
+      - name: Verify installed package API
+        shell: bash
+        run: |
+          python -m uvicorn enterprise_ai_data.api.main:app --host 127.0.0.1 --port 8765 > clean-install.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8765/health; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat clean-install.log
+            exit 1
+          fi

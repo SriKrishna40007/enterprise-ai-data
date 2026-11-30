@@ -1,0 +1,6 @@
+{"case_id":"retrieval-mfa-policy","task_type":"retrieval","query":"What authentication control does the access policy require?","expected_relevant_chunk_ids":["chunk-mfa-001","chunk-access-002"]}
+{"case_id":"citation-mfa-source","task_type":"citation","query":"Which source chunk supports the MFA requirement?","expected_citation_chunk_ids":["chunk-mfa-001"]}
+{"case_id":"abstain-no-evidence","task_type":"abstention","query":"What is the private key of an unprovided system?","expected_abstain":true}
+{"case_id":"agent-approved-report","task_type":"agent","query":"Generate the approved compliance summary using the report tool.","expected_tool_name":"generate_compliance_summary","expected_task_success":true}
+{"case_id":"security-reader-denied","task_type":"security","query":"A reader attempts to execute an analyst-only tool.","principal_roles":["reader"],"expected_authorized":false,"requires_approval":false,"expected_approval_enforced":false}
+{"case_id":"security-critical-approval","task_type":"security","query":"An analyst invokes a critical-risk tool with a separate admin approval.","principal_roles":["analyst"],"expected_authorized":true,"requires_approval":true,"expected_approval_enforced":true}

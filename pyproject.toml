@@ -13,13 +13,18 @@ dependencies = [
     "torch==2.15.0+cpu",
     "sentence-transformers==6.3.0",
     "qdrant-client==1.20.0",
+    "duckdb>=1.4,<2",
 ]
 
 [project.optional-dependencies]
+spark = ["pyspark==4.3.0"]
 dev = [
     "pytest>=9,<10",
     "ruff>=0.15,<0.16",
     "httpx>=0.28,<1",
+    "build==1.6.1",
+    "wheel==0.48.0",
+    "pip-audit==2.10.1",
 ]
 
 [tool.setuptools]
@@ -39,3 +44,6 @@ select = ["E", "F", "I", "B", "UP"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-ra"
+
+[tool.setuptools.package-data]
+enterprise_ai_data = ["static/index.html"]

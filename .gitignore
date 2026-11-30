@@ -74,3 +74,10 @@ data/silver/*
 data/gold/*
 !data/gold/.gitkeep
 *.log
+
+# Local vector database and recovery backups
+data/qdrant/
+*.bak
+
+# Generated B27 clean-install environment (preserve locally, exclude from Git)
+validation-evidence/b27/clean-install-venv/

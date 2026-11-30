@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Enterprise AI & Data</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1120;--panel:#121d30;--panel2:#17243a;--line:#263750;--text:#edf3fc;--muted:#9aabc2;--accent:#79a9ff;--green:#55d6a0;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b3150 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:26px max(22px,calc((100% - 1200px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;gap:13px;align-items:center}.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#74a8ff,#7c77ed);display:grid;place-items:center;font-weight:900;color:#081326;font-size:19px}
+h1{font-size:18px;margin:0;letter-spacing:.2px}header p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.status{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center}.dot{width:8px;height:8px;border-radius:50%;background:#78879b}.dot.ok{background:var(--green)}
+main{max-width:1200px;margin:28px auto;padding:0 22px 60px}.intro{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:22px}.intro h2{font-size:25px;margin:0 0 4px}.intro p{color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:linear-gradient(160deg,var(--panel),#101a2b);border:1px solid var(--line);border-radius:17px;padding:21px;min-width:0;box-shadow:0 12px 35px #0002}
+.card h3{margin:0 0 5px;font-size:16px}.sub{color:var(--muted);font-size:12px;margin:0 0 18px}
+label{display:block;color:#c8d5e7;font-size:12px;margin:13px 0 6px}
+input,textarea,select{width:100%;background:#0b1423;border:1px solid #30435f;border-radius:9px;padding:11px 12px;color:var(--text);font:inherit;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #79a9ff20}
+textarea{min-height:90px;resize:vertical}button{border:0;border-radius:9px;padding:10px 15px;background:var(--accent);color:#091426;font-weight:750;cursor:pointer;margin-top:14px}
+button.secondary{background:#263954;color:#e5efff}button.danger{background:#542d39;color:#ffd9df}button:disabled{opacity:.55;cursor:wait}
+.actions{display:flex;flex-wrap:wrap;gap:9px}.result{margin-top:14px;padding:13px;border:1px solid var(--line);background:#0b1423;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;min-height:42px;color:#dbe7f7}
+.muted{color:var(--muted)}.answer{font-size:14px;line-height:1.7}.citation{border-left:2px solid var(--accent);padding:7px 10px;margin:8px 0;background:#15233a;border-radius:0 7px 7px 0;font-size:12px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 9px;color:var(--muted);font-size:11px;margin:5px 5px 0 0}
+.full{grid-column:1/-1}.foot{color:var(--muted);font-size:11px;text-align:center;margin-top:24px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.intro{display:block}header{padding:18px 20px}.status{margin-top:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="mark">EA</div><div><h1>Enterprise AI & Data</h1><p>Private · Local-first · Evidence-grounded</p></div></div>
+  <div class="status"><span class="dot" id="healthDot"></span><span id="healthText">Checking local service…</span></div>
+</header>
+<main>
+  <section class="intro">
+    <div><h2>AI Operations Workspace</h2><p>Ingest trusted documents, ask evidence-based questions and manage human approvals.</p></div>
+    <span class="pill">LOCAL INSTANCE</span>
+  </section>
+  <div class="grid">
+    <section class="card">
+      <h3>01 / Identity</h3><p class="sub">Authenticate with your provisioned user credential.</p>
+      <label for="credential">User bearer credential</label>
+      <input id="credential" type="password" autocomplete="off" placeholder="Paste user credential">
+      <div class="actions"><button id="connect">Connect</button><button class="secondary" id="disconnect">Disconnect</button></div>
+      <div class="result" id="identityResult" aria-live="polite">Not connected. The service admin token is not accepted here.</div>
+    </section>
+    <section class="card">
+      <h3>02 / Service status</h3><p class="sub">Process health and application readiness.</p>
+      <div class="actions"><button class="secondary" id="refreshHealth">Refresh status</button></div>
+      <div class="result" id="healthResult" aria-live="polite">Checking…</div>
+    </section>
+    <section class="card">
+      <h3>03 / Document ingestion</h3><p class="sub">Submit a document under the authenticated principal's ownership.</p>
+      <label for="sourceId">Source ID</label><input id="sourceId" placeholder="e.g. employee-handbook-2026">
+      <label for="document">Document file</label><input id="document" type="file">
+      <button id="ingest">Ingest document</button>
+      <div class="result" id="ingestResult" aria-live="polite">Ingestion results will appear here.</div>
+    </section>
+    <section class="card">
+      <h3>04 / Grounded Q&A</h3><p class="sub">Answers are constrained by evidence the authenticated user can access.</p>
+      <label for="question">Your question</label><textarea id="question" placeholder="Ask a question about your ingested documents…"></textarea>
+      <label for="sourceFilter">Optional source IDs (comma-separated)</label><input id="sourceFilter" placeholder="Leave blank to use your authorized scope">
+      <button id="ask">Ask with evidence</button>
+      <div class="result answer" id="answerResult" aria-live="polite">Your grounded answer and citations will appear here.</div>
+    </section>
+    <section class="card">
+      <h3>05 / Human approval request</h3><p class="sub">Create an action-bound approval request. This does not execute the action.</p>
+      <label for="workflow">Workflow ID</label><input id="workflow" placeholder="workflow-001">
+      <label for="step">Step ID</label><input id="step" placeholder="step-001">
+      <label for="tool">Tool name</label><input id="tool" placeholder="restricted_action">
+      <label for="arguments">Arguments (JSON)</label><textarea id="arguments">{}</textarea>
+      <button id="createApproval">Request approval</button>
+      <div class="result" id="approvalResult" aria-live="polite">Approval details will appear here.</div>
+    </section>
+    <section class="card">
+      <h3>06 / Approval decision</h3><p class="sub">Only a principal with the admin role can approve or reject.</p>
+      <label for="approvalId">Approval ID</label><input id="approvalId" placeholder="Paste approval ID">
+      <div class="actions"><button id="approve">Approve</button><button class="danger" id="reject">Reject</button></div>
+      <div class="result" id="decisionResult" aria-live="polite">Decision outcome will appear here.</div>
+    </section>
+  </div>
+    <section class="card full">
+      <h3>07 / Admin observability</h3>
+      <p class="sub">Service-admin access to audit evidence, integrity verification and operational diagnostics. This credential is separate from your user credential.</p>
+      <label for="serviceCredential">Service administrator bearer credential</label>
+      <input id="serviceCredential" type="password" autocomplete="off" placeholder="Paste service admin token">
+      <div class="actions">
+        <button id="connectAdmin">Connect admin</button>
+        <button class="secondary" id="disconnectAdmin">Disconnect admin</button>
+        <button class="secondary" id="verifyAudit">Verify audit chain</button>
+        <button class="secondary" id="refreshObservability">Refresh observability</button>
+      </div>
+      <div class="result" id="adminStatus" aria-live="polite">Admin not connected.</div>
+      <h4>Operational summary</h4>
+      <div class="result" id="monitoringResult" aria-live="polite">Connect as service administrator to view metrics.</div>
+      <h4>Audit events (latest 100)</h4>
+      <div class="result" id="adminAuditResult" aria-live="polite">Audit events will appear here.</div>
+      <h4>Privacy-safe diagnostics</h4>
+      <div class="result" id="diagnosticsResult" aria-live="polite">Diagnostics will appear here.</div>
+    </section>
+  <p class="foot">Credentials remain in page memory only. API authorization remains enforced by the server. No external AI service is called by this interface.</p>
+</main>
+<script>
+"use strict";
+let userCredential = "";\nlet serviceCredential = "";
+const $ = id => document.getElementById(id);
+const show = (id, value) => { $(id).textContent = typeof value === "string" ? value : JSON.stringify(value, null, 2); };
+function authHeaders(extra={}) {
+  if (!userCredential) throw new Error("Connect with your user credential first.");
+  return {"Authorization": `Bearer ${userCredential}`, ...extra};
+}
+async function request(path, options={}) {
+  const response = await fetch(path, options);
+  const raw = await response.text();
+  let data;
+  try { data = raw ? JSON.parse(raw) : {}; } catch { data = raw; }
+  if (!response.ok) {
+    const detail = data && typeof data === "object" ? (data.detail || data.message || JSON.stringify(data)) : data;
+    throw new Error(`HTTP ${response.status}: ${detail}`);
+  }
+  return data;
+}
+async function refreshHealth() {
+  const dot = $("healthDot");
+  try {
+    const [health, ready] = await Promise.all([request("/health"), request("/ready")]);
+    dot.classList.add("ok");
+    show("healthText", "Local service online");
+    show("healthResult", {health, readiness: ready});
+  } catch (error) {
+    dot.classList.remove("ok");
+    show("healthText", "Service unavailable");
+    show("healthResult", error.message);
+  }
+}
+$("refreshHealth").addEventListener("click", refreshHealth);
+$("connect").addEventListener("click", async () => {
+  const candidate = $("credential").value.trim();
+  if (!candidate) return show("identityResult", "Enter your user credential.");
+  userCredential = candidate;
+  try {
+    const session = await request("/api/v1/session", {headers: authHeaders()});
+    show("identityResult", {
+      status: "Authenticated",
+      principal_id: session.principal_id,
+      roles: session.roles
+    });
+  } catch (error) {
+    userCredential = "";
+    $("credential").value = "";
+    show("identityResult", error.message);
+  }
+});
+$("disconnect").addEventListener("click", () => {
+  userCredential = "";
+  $("credential").value = "";
+  show("identityResult", "Disconnected. The in-memory credential has been cleared.");
+});
+$("ingest").addEventListener("click", async () => {
+  try {
+    const file = $("document").files[0];
+    const source = $("sourceId").value.trim();
+    if (!file || !source) throw new Error("Provide a source ID and select a document.");
+    const result = await request(`/api/v1/documents/${encodeURIComponent(source)}/ingest`, {
+      method:"POST",
+      headers:authHeaders({"X-Filename":file.name,"Content-Type":file.type || "application/octet-stream"}),
+      body:file
+    });
+    show("ingestResult", result);
+  } catch (error) { show("ingestResult", error.message); }
+});
+$("ask").addEventListener("click", async () => {
+  try {
+    const query = $("question").value.trim();
+    if (!query) throw new Error("Enter a question.");
+    const sourceText = $("sourceFilter").value.trim();
+    const payload = {query};
+    if (sourceText) payload.source_ids = sourceText.split(",").map(x=>x.trim()).filter(Boolean);
+    const result = await request("/api/v1/answers", {
+      method:"POST", headers:authHeaders({"Content-Type":"application/json"}), body:JSON.stringify(payload)
+    });
+    const citations = (result.citations || []).map(c =>
+      `<div class="citation">${escapeHtml(JSON.stringify(c))}</div>`).join("");
+    $("answerResult").innerHTML =
+      `<strong>${escapeHtml(result.status || "Answer")}</strong><p>${escapeHtml(result.answer || "No answer text returned.")}</p>` +
+      `<div class="muted">Provider: ${escapeHtml(result.provider || "n/a")} · Model: ${escapeHtml(result.model || "n/a")}</div>` +
+      `<h4>Citations</h4>${citations || '<span class="muted">No citations returned.</span>'}`;
+  } catch (error) { show("answerResult", error.message); }
+});
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+$("createApproval").addEventListener("click", async () => {
+  try {
+    const payload = {
+      workflow_id:$("workflow").value.trim(),
+      step_id:$("step").value.trim(),
+      tool_name:$("tool").value.trim(),
+      arguments:JSON.parse($("arguments").value),
+      expires_in_seconds:900
+    };
+    const result = await request("/api/v1/approvals", {
+      method:"POST", headers:authHeaders({"Content-Type":"application/json"}), body:JSON.stringify(payload)
+    });
+    $("approvalId").value = result.approval_id || "";
+    show("approvalResult", result);
+  } catch (error) { show("approvalResult", error.message); }
+});
+async function decide(approved) {
+  try {
+    const id = $("approvalId").value.trim();
+    if (!id) throw new Error("Enter an approval ID.");
+    const result = await request(`/api/v1/approvals/${encodeURIComponent(id)}/decision`, {
+      method:"POST", headers:authHeaders({"Content-Type":"application/json"}), body:JSON.stringify({approved})
+    });
+    show("decisionResult", result);
+  } catch (error) { show("decisionResult", error.message); }
+}
+$("approve").addEventListener("click", () => decide(true));
+$("reject").addEventListener("click", () => decide(false));
+
+function serviceAuthHeaders(extra={}) {
+  if (!serviceCredential) throw new Error("Connect with the service administrator credential first.");
+  return {"Authorization": `Bearer ${serviceCredential}`, ...extra};
+}
+async function refreshObservability() {
+  try {
+    const [summary, audit, diagnostics] = await Promise.all([
+      request("/api/v1/admin/monitoring/summary", {headers:serviceAuthHeaders()}),
+      request("/api/v1/admin/audit/events?limit=100&offset=0", {headers:serviceAuthHeaders()}),
+      request("/api/v1/admin/monitoring/diagnostics", {headers:serviceAuthHeaders()})
+    ]);
+    show("monitoringResult", summary);
+    show("adminAuditResult", {
+      total: audit.total,
+      limit: audit.limit,
+      offset: audit.offset,
+      events: audit.events
+    });
+    show("diagnosticsResult", diagnostics);
+    show("adminStatus", "Service administrator authenticated. Observability data refreshed.");
+  } catch (error) {
+    show("adminStatus", error.message);
+    throw error;
+  }
+}
+$("connectAdmin").addEventListener("click", async () => {
+  const candidate = $("serviceCredential").value.trim();
+  if (!candidate) return show("adminStatus", "Enter the service administrator credential.");
+  serviceCredential = candidate;
+  try {
+    await refreshObservability();
+  } catch (error) {
+    serviceCredential = "";
+    $("serviceCredential").value = "";
+  }
+});
+$("disconnectAdmin").addEventListener("click", () => {
+  serviceCredential = "";
+  $("serviceCredential").value = "";
+  show("adminStatus", "Admin disconnected. The in-memory service credential has been cleared.");
+  show("monitoringResult", "Not connected.");
+  show("adminAuditResult", "Not connected.");
+  show("diagnosticsResult", "Not connected.");
+});
+$("refreshObservability").addEventListener("click", async () => {
+  try { await refreshObservability(); } catch (_) { /* Error is displayed by refreshObservability. */ }
+});
+$("verifyAudit").addEventListener("click", async () => {
+  try {
+    const result = await request("/api/v1/admin/audit/verify", {headers:serviceAuthHeaders()});
+    show("adminStatus", result.valid ? "Audit hash chain verified successfully." : "Audit verification returned an unexpected result.");
+  } catch (error) { show("adminStatus", error.message); }
+});
+\nrefreshHealth();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "dataset_id": "enterprise-ai-data-core",
+  "version": "1.0.0",
+  "schema_version": "1.0",
+  "case_count": 6,
+  "cases_file": "cases.jsonl"
+}

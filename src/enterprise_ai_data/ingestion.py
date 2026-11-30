@@ -126,6 +126,20 @@ class DocumentIngestionService:
                     parser_version, contract_version, status,
                     error_category, error_message, bronze_path
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(record_id) DO UPDATE SET
+                    source_id = excluded.source_id,
+                    original_filename = excluded.original_filename,
+                    declared_media_type = excluded.declared_media_type,
+                    detected_media_type = excluded.detected_media_type,
+                    file_size_bytes = excluded.file_size_bytes,
+                    content_sha256 = excluded.content_sha256,
+                    ingested_at_utc = excluded.ingested_at_utc,
+                    parser_version = excluded.parser_version,
+                    contract_version = excluded.contract_version,
+                    status = excluded.status,
+                    error_category = excluded.error_category,
+                    error_message = excluded.error_message,
+                    bronze_path = excluded.bronze_path
                 """,
                 (
                     result.record_id,
@@ -200,9 +214,13 @@ class DocumentIngestionService:
         filename: str,
         content: bytes,
         declared_media_type: str | None = None,
+        record_id: str | None = None,
     ) -> IngestionResult:
-        """Ingest bytes and persist accepted, duplicate, changed or rejected status."""
-        record_id = str(uuid.uuid4())
+        """Ingest bytes idempotently when a stable record ID is supplied."""
+        if record_id is None:
+            record_id = str(uuid.uuid4())
+        elif not isinstance(record_id, str) or not record_id.strip():
+            raise ValueError("Record ID must be a non-empty string.")
         timestamp = datetime.now(UTC).isoformat()
         safe_source_id = source_id if isinstance(source_id, str) else ""
         safe_filename = filename if isinstance(filename, str) else ""
@@ -292,6 +310,41 @@ class DocumentIngestionService:
             return finish("rejected", "EMPTY_TEXT", "No usable text was extracted.")
 
         assert digest is not None
+
+        with self._connect() as connection:
+            existing = connection.execute(
+                "SELECT * FROM document_ingestions WHERE record_id = ?",
+                (record_id,),
+            ).fetchone()
+
+        if existing is not None:
+            if (
+                existing["source_id"] != safe_source_id
+                or existing["original_filename"] != safe_filename
+                or existing["declared_media_type"] != declared
+                or existing["content_sha256"] != digest
+            ):
+                raise ValueError("Record ID already exists with different ingestion content.")
+
+            if existing["status"] != "failed":
+                return IngestionResult(
+                    record_id=existing["record_id"],
+                    source_id=existing["source_id"],
+                    original_filename=existing["original_filename"],
+                    declared_media_type=existing["declared_media_type"],
+                    detected_media_type=existing["detected_media_type"],
+                    file_size_bytes=existing["file_size_bytes"],
+                    content_sha256=existing["content_sha256"],
+                    ingested_at_utc=existing["ingested_at_utc"],
+                    parser_version=existing["parser_version"],
+                    contract_version=existing["contract_version"],
+                    status=existing["status"],
+                    error_category=existing["error_category"],
+                    error_message=existing["error_message"],
+                    bronze_path=existing["bronze_path"],
+                    extracted_text=extracted,
+                )
+
         history = self._history(source_id)
 
         if any(row["content_sha256"] == digest for row in history):

@@ -55,6 +55,10 @@ class RetrievedChunk:
     semantic_score: float
     lexical_score: float
     relevance_score: float
+    content_sha256: str | None = None
+    parser_version: str | None = None
+    contract_version: str | None = None
+    chunking_version: str | None = None
 
 
 @dataclass(frozen=True)
@@ -202,6 +206,10 @@ class RetrievalService:
                     semantic_score=semantic_score,
                     lexical_score=lexical_score,
                     relevance_score=relevance_score,
+                    content_sha256=payload.get("content_sha256"),
+                    parser_version=payload.get("parser_version"),
+                    contract_version=payload.get("contract_version"),
+                    chunking_version=payload.get("chunking_version"),
                 )
             )
 

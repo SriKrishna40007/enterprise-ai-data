@@ -1,6 +1,6 @@
 # B07 — Retrieval, Reranking and Relevance Optimisation
 
-Status: Implementation and validation complete — formal acceptance pending Git checkpoint and Master Control synchronization
+Status: Formally accepted — 25 November 2026. Interim Git checkpoints are deferred; consolidated programme release remains pending.
 Scope: B07.1 through B07.6
 Execution: Local-first, CPU-first
 
