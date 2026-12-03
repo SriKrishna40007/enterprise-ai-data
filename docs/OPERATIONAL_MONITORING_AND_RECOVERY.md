@@ -72,7 +72,7 @@ Example requests from Git Bash:
 curl -sS http://127.0.0.1:8000/health
 curl -sS http://127.0.0.1:8000/ready
 curl -sS \
-  -H "Authorization: Bearer YOUR_CONFIGURED_API_TOKEN" \
+  -H "Authorization: Bearer YOUR_API_AUTH_TOKEN" \
   http://127.0.0.1:8000/ops/metrics
 
 ```
