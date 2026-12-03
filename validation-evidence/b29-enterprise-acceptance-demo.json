@@ -4,7 +4,7 @@
     "status": "insufficient_evidence"
   },
   "action_trace": {
-    "approval_id": "pBBF1tnGwS7Frg3wN1aejbqPec7gYwZg",
+    "approval_id": "YTb-qf_wwKM7UfnLlAkyCFBs8Obpiaij",
     "approval_status": "consumed",
     "approved_workflow_status": "completed",
     "denied_workflow_status": "failed",
@@ -23,17 +23,17 @@
     "correlation_passed": true,
     "event_count": 5,
     "event_hashes": [
-      "efacea9c3acb53f4c20dec096a0f1421f2be05ecd5ec0d077e331133617f342e",
-      "139efc74451a9095d7b41b780a6f18b16131a3e1d9cd9a5b09d5bf15adc07ebe",
-      "d306baf8c45ef2aa262ffb10cd95c074e5822dc4dbe34babe4d8580b9193dbdc",
-      "50d96883ca8d563508d769da86bb367e83f9247bd8767f287c0fd09af240674b",
-      "db4615fe55262bbc9701f105e53038518668992a7d9242bf3f7926883340c07f"
+      "9527e5b8593c83153e8f68edee39ee0ed4f5ecb803f934e6c2313c032f5cfeff",
+      "39ec42bad316af20a5a36e29c2ca4c4a09b41da40af7b5b92e66465c4d90e98d",
+      "4049ce10c7bd9f2921fbebb04d8b977fc372c5ae30ce3e1a66b5e12a3b49324a",
+      "903a75e9567db449f83566dccc181364e44041f75e6622d2f796ad1d6336322a",
+      "b5231d0126884df5e61b9a703d8e2855798e232306d4639652f906f29bb0048b"
     ],
     "event_records": [
       {
         "authorization_decision": "allowed",
-        "event_hash": "efacea9c3acb53f4c20dec096a0f1421f2be05ecd5ec0d077e331133617f342e",
-        "event_id": "01eb4106-5b54-4837-b261-f3d048109c36",
+        "event_hash": "9527e5b8593c83153e8f68edee39ee0ed4f5ecb803f934e6c2313c032f5cfeff",
+        "event_id": "5564a8ab-8e04-41a8-a004-8c131dfc830c",
         "event_type": "authorized_policy_retrieval",
         "metadata": {
           "chunk_ids": [
@@ -47,66 +47,66 @@
         "previous_hash": "GENESIS",
         "principal_id": "b29-policy-reader",
         "request_id": "b29-enterprise-acceptance-demo",
-        "timestamp": "2026-11-24T16:01:11.392629+00:00"
+        "timestamp": "2026-12-02T14:32:37.821023+00:00"
       },
       {
         "authorization_decision": "allowed",
-        "event_hash": "139efc74451a9095d7b41b780a6f18b16131a3e1d9cd9a5b09d5bf15adc07ebe",
-        "event_id": "dac124b6-5354-4269-ade3-7c477abab050",
+        "event_hash": "39ec42bad316af20a5a36e29c2ca4c4a09b41da40af7b5b92e66465c4d90e98d",
+        "event_id": "d0c1bb4b-299c-4c40-90d0-10ba5dea8786",
         "event_type": "grounded_answer_validated",
         "metadata": {
           "citation_chunk_ids": [
             "chunk-mfa-001"
           ]
         },
-        "previous_hash": "efacea9c3acb53f4c20dec096a0f1421f2be05ecd5ec0d077e331133617f342e",
+        "previous_hash": "9527e5b8593c83153e8f68edee39ee0ed4f5ecb803f934e6c2313c032f5cfeff",
         "principal_id": "b29-policy-reader",
         "request_id": "b29-enterprise-acceptance-demo",
-        "timestamp": "2026-11-24T16:01:11.402663+00:00"
+        "timestamp": "2026-12-02T14:32:37.830911+00:00"
       },
       {
         "authorization_decision": "denied",
-        "event_hash": "d306baf8c45ef2aa262ffb10cd95c074e5822dc4dbe34babe4d8580b9193dbdc",
-        "event_id": "39b59f96-8cf2-48c0-8154-77afc7974e17",
+        "event_hash": "4049ce10c7bd9f2921fbebb04d8b977fc372c5ae30ce3e1a66b5e12a3b49324a",
+        "event_id": "b41bc210-5b2a-4871-aa88-3b20416cc964",
         "event_type": "restricted_evidence_denied",
         "metadata": {
           "requested_source_ids": [
             "policy-restricted-finance"
           ]
         },
-        "previous_hash": "139efc74451a9095d7b41b780a6f18b16131a3e1d9cd9a5b09d5bf15adc07ebe",
+        "previous_hash": "39ec42bad316af20a5a36e29c2ca4c4a09b41da40af7b5b92e66465c4d90e98d",
         "principal_id": "b29-policy-reader",
         "request_id": "b29-enterprise-acceptance-demo",
-        "timestamp": "2026-11-24T16:01:11.412532+00:00"
+        "timestamp": "2026-12-02T14:32:37.841082+00:00"
       },
       {
         "authorization_decision": "approved",
-        "event_hash": "50d96883ca8d563508d769da86bb367e83f9247bd8767f287c0fd09af240674b",
-        "event_id": "0c7ecc7b-38fe-409f-a85f-444421340d37",
+        "event_hash": "903a75e9567db449f83566dccc181364e44041f75e6622d2f796ad1d6336322a",
+        "event_id": "293ec067-46e9-4396-a9b3-13e4081762ce",
         "event_type": "restricted_action_approved_and_executed",
         "metadata": {
           "action_id": "B29-SIMULATED-CHANGE",
-          "approval_id": "pBBF1tnGwS7Frg3wN1aejbqPec7gYwZg",
+          "approval_id": "YTb-qf_wwKM7UfnLlAkyCFBs8Obpiaij",
           "approver_id": "b29-approval-admin",
           "workflow_id": "b29-action-with-admin-approval"
         },
-        "previous_hash": "d306baf8c45ef2aa262ffb10cd95c074e5822dc4dbe34babe4d8580b9193dbdc",
+        "previous_hash": "4049ce10c7bd9f2921fbebb04d8b977fc372c5ae30ce3e1a66b5e12a3b49324a",
         "principal_id": "b29-action-analyst",
         "request_id": "b29-enterprise-acceptance-demo",
-        "timestamp": "2026-11-24T16:01:11.421946+00:00"
+        "timestamp": "2026-12-02T14:32:37.850727+00:00"
       },
       {
         "authorization_decision": null,
-        "event_hash": "db4615fe55262bbc9701f105e53038518668992a7d9242bf3f7926883340c07f",
-        "event_id": "376d79cf-ce53-4b60-b7bd-88c231c97914",
+        "event_hash": "b5231d0126884df5e61b9a703d8e2855798e232306d4639652f906f29bb0048b",
+        "event_id": "30872835-c416-4404-92ac-f13d7fee1b07",
         "event_type": "redaction_check",
         "metadata": {
           "password": "[REDACTED]"
         },
-        "previous_hash": "50d96883ca8d563508d769da86bb367e83f9247bd8767f287c0fd09af240674b",
+        "previous_hash": "903a75e9567db449f83566dccc181364e44041f75e6622d2f796ad1d6336322a",
         "principal_id": "b29-policy-reader",
         "request_id": "b29-enterprise-acceptance-demo",
-        "timestamp": "2026-11-24T16:01:11.431139+00:00"
+        "timestamp": "2026-12-02T14:32:37.860240+00:00"
       }
     ],
     "event_types": [

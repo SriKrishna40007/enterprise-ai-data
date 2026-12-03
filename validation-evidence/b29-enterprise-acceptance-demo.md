@@ -29,11 +29,11 @@
 
 - Correlation validation: `passed`
 - Hash chain: `valid`
-- `authorized_policy_retrieval` — decision: `allowed`; metadata: `{"chunk_ids": ["chunk-mfa-001"], "content_sha256": "79efd378eabeaa887756482fef1b305d6d7b4f7fcc568b4bddac23e41467cf02", "source_ids": ["policy-access-control"]}`; hash: `efacea9c3acb53f4c20dec096a0f1421f2be05ecd5ec0d077e331133617f342e`
-- `grounded_answer_validated` — decision: `allowed`; metadata: `{"citation_chunk_ids": ["chunk-mfa-001"]}`; hash: `139efc74451a9095d7b41b780a6f18b16131a3e1d9cd9a5b09d5bf15adc07ebe`
-- `restricted_evidence_denied` — decision: `denied`; metadata: `{"requested_source_ids": ["policy-restricted-finance"]}`; hash: `d306baf8c45ef2aa262ffb10cd95c074e5822dc4dbe34babe4d8580b9193dbdc`
-- `restricted_action_approved_and_executed` — decision: `approved`; metadata: `{"action_id": "B29-SIMULATED-CHANGE", "approval_id": "pBBF1tnGwS7Frg3wN1aejbqPec7gYwZg", "approver_id": "b29-approval-admin", "workflow_id": "b29-action-with-admin-approval"}`; hash: `50d96883ca8d563508d769da86bb367e83f9247bd8767f287c0fd09af240674b`
-- `redaction_check` — decision: `None`; metadata: `{"password": "[REDACTED]"}`; hash: `db4615fe55262bbc9701f105e53038518668992a7d9242bf3f7926883340c07f`
+- `authorized_policy_retrieval` — decision: `allowed`; metadata: `{"chunk_ids": ["chunk-mfa-001"], "content_sha256": "79efd378eabeaa887756482fef1b305d6d7b4f7fcc568b4bddac23e41467cf02", "source_ids": ["policy-access-control"]}`; hash: `9527e5b8593c83153e8f68edee39ee0ed4f5ecb803f934e6c2313c032f5cfeff`
+- `grounded_answer_validated` — decision: `allowed`; metadata: `{"citation_chunk_ids": ["chunk-mfa-001"]}`; hash: `39ec42bad316af20a5a36e29c2ca4c4a09b41da40af7b5b92e66465c4d90e98d`
+- `restricted_evidence_denied` — decision: `denied`; metadata: `{"requested_source_ids": ["policy-restricted-finance"]}`; hash: `4049ce10c7bd9f2921fbebb04d8b977fc372c5ae30ce3e1a66b5e12a3b49324a`
+- `restricted_action_approved_and_executed` — decision: `approved`; metadata: `{"action_id": "B29-SIMULATED-CHANGE", "approval_id": "YTb-qf_wwKM7UfnLlAkyCFBs8Obpiaij", "approver_id": "b29-approval-admin", "workflow_id": "b29-action-with-admin-approval"}`; hash: `903a75e9567db449f83566dccc181364e44041f75e6622d2f796ad1d6336322a`
+- `redaction_check` — decision: `None`; metadata: `{"password": "[REDACTED]"}`; hash: `b5231d0126884df5e61b9a703d8e2855798e232306d4639652f906f29bb0048b`
 
 ## Limitations
 
